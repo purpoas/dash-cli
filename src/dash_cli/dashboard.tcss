@@ -43,7 +43,6 @@ SystemStats, WeatherWidget, ClockWidget {
     border: round $accent;
     background: $panel;
     padding: 1;
-    margin-bottom: 1;
 }
 
 /* Widget titles */

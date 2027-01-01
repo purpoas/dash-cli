@@ -1,12 +1,26 @@
-/* Dashboard styles */
+/* Dashboard styles - Elegant dark theme */
 
 Screen {
     layout: vertical;
+    background: $surface;
+}
+
+Header {
+    background: $panel;
+    color: $text;
+    dock: top;
+}
+
+Footer {
+    background: $panel;
+    color: $text-muted;
+    dock: bottom;
 }
 
 #main-container {
     height: 1fr;
     layout: horizontal;
+    margin: 1 2;
 }
 
 #left-panel {
@@ -19,25 +33,41 @@ Screen {
     margin-left: 1;
 }
 
+/* Widget base styles */
+SystemStats, WeatherWidget, ClockWidget, TodoWidget {
+    height: auto;
+    border: round $accent;
+    background: $panel;
+    padding: 1;
+    margin-bottom: 1;
+}
+
+/* Widget titles */
+.widget-title {
+    text-style: bold;
+    color: $accent;
+    margin-bottom: 1;
+    text-align: center;
+}
+
+/* System Stats specific */
 SystemStats {
     height: auto;
-    max-height: 40%;
-    border: solid green;
-    margin-bottom: 1;
 }
 
-WeatherWidget {
-    height: auto;
-    border: solid blue;
-}
-
-ClockWidget {
-    height: auto;
-    border: solid yellow;
-    margin-bottom: 1;
-}
-
+/* Todo widget takes remaining space */
 TodoWidget {
     height: 1fr;
-    border: solid magenta;
+}
+
+/* Content styling */
+#stats-content, #weather-content, #clock-content {
+    color: $text;
+}
+
+/* Help text in todo */
+.help-text {
+    color: $text-muted;
+    text-style: italic;
+    margin-top: 1;
 }

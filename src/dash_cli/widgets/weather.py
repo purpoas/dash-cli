@@ -47,10 +47,10 @@ class WeatherWidget(Widget):
                 wind_speed = current.get("windspeedKmph", "N/A")
                 wind_dir = current.get("winddir16Point", "N/A")
                 
-                weather_text = f"""{self.city}: {temp}°C (feels {feels_like}°C)
-{description}
-Humidity: {humidity}%
-Wind: {wind_speed} km/h {wind_dir}"""
+                weather_text = f"""[bold]{self.city}[/bold]  {temp}°C  [dim](feels {feels_like}°C)[/dim]
+[dim]│[/dim] {description}
+[dim]│[/dim] Humidity: {humidity}%
+[dim]│[/dim] Wind: {wind_speed} km/h {wind_dir}"""
                 
                 weather_widget.update(weather_text)
             else:

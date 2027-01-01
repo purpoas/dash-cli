@@ -15,8 +15,8 @@ class DashboardApp(App):
     """A CLI dashboard application."""
 
     CSS_PATH = "dashboard.tcss"
-    TITLE = "dash-cli"
-    SUB_TITLE = "Your terminal dashboard"
+    TITLE = "⚡ dash-cli"
+    SUB_TITLE = "terminal dashboard"
 
     def compose(self) -> ComposeResult:
         """Compose the dashboard layout."""

@@ -20,6 +20,7 @@ Footer {
 /* Top section: two columns - height based on content */
 #main-content {
     height: auto;
+    max-height: 70%;
     layout: horizontal;
     margin: 1 2;
 }
@@ -53,14 +54,20 @@ SystemStats, WeatherWidget, ClockWidget {
     text-align: center;
 }
 
-/* Todo widget takes full width and remaining height */
-TodoWidget {
-    height: 1fr;
+/* Todo container takes full width and fixed height */
+#todo-container {
+    height: 15;
+    margin: 0 2 1 2;
+}
+
+/* Todo content styling */
+#todo-content {
+    height: auto;
     min-height: 10;
     border: round $accent;
     background: $panel;
     padding: 1;
-    margin: 0 2 1 2;
+    color: $text;
 }
 
 /* Content styling */

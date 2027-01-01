@@ -15,7 +15,7 @@ class TodoWidget(Widget):
     }
     
     #todo-content {
-        height: auto;
+        height: 1fr;
     }
     """
 

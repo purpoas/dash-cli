@@ -1,6 +1,10 @@
 """System stats widget."""
 
+import warnings
+warnings.filterwarnings("ignore", message=".*pynvml.*deprecated.*")
+
 import psutil
+import pynvml
 from textual.widget import Widget
 from textual.widgets import Static
 from textual.reactive import reactive
@@ -17,6 +21,15 @@ class SystemStats(Widget):
     }
     """
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.nvml_initialized = False
+        try:
+            pynvml.nvmlInit()
+            self.nvml_initialized = True
+        except Exception:
+            pass
+
     def compose(self):
         """Compose the widget layout."""
         yield Static("System Stats", classes="widget-title")
@@ -32,16 +45,36 @@ class SystemStats(Widget):
         try:
             cpu_percent = psutil.cpu_percent(interval=0)
             memory = psutil.virtual_memory()
-            disk = psutil.disk_usage('/')
+            
+            # Get GPU stats
+            gpu_load = 0
+            gpu_memory_used = 0
+            gpu_memory_total = 0
+            gpu_memory_percent = 0
+            
+            if self.nvml_initialized:
+                try:
+                    handle = pynvml.nvmlDeviceGetHandleByIndex(0)
+                    utilization = pynvml.nvmlDeviceGetUtilizationRates(handle)
+                    gpu_load = utilization.gpu
+                    
+                    memory_info = pynvml.nvmlDeviceGetMemoryInfo(handle)
+                    gpu_memory_used = memory_info.used / (1024**2)  # Convert to MB
+                    gpu_memory_total = memory_info.total / (1024**2)  # Convert to MB
+                    gpu_memory_percent = (memory_info.used / memory_info.total) * 100
+                except Exception:
+                    pass
             
             # Format with visual bars
             cpu_bar = self._make_bar(cpu_percent / 100)
             ram_bar = self._make_bar(memory.percent / 100)
-            disk_bar = self._make_bar(disk.percent / 100)
+            gpu_bar = self._make_bar(gpu_load / 100)
+            gpu_mem_bar = self._make_bar(gpu_memory_percent / 100)
             
             stats_text = f"""CPU  {cpu_bar} {cpu_percent:>5.1f}%
 RAM  {ram_bar} {memory.percent:>5.1f}%  {memory.used // (1024**3)}GB / {memory.total // (1024**3)}GB
-Disk {disk_bar} {disk.percent:>5.1f}%  {disk.used // (1024**3)}GB / {disk.total // (1024**3)}GB"""
+GPU  {gpu_bar} {gpu_load:>5.1f}%
+VRAM {gpu_mem_bar} {gpu_memory_percent:>5.1f}%  {int(gpu_memory_used)}MB / {int(gpu_memory_total)}MB"""
             
             stats_widget = self.query_one("#stats-content", Static)
             stats_widget.update(stats_text)

@@ -28,7 +28,6 @@ SystemStats {
 
 WeatherWidget {
     height: auto;
-    max-height: 30%;
     border: solid blue;
 }
 

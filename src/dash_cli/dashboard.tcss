@@ -17,7 +17,7 @@ Footer {
     dock: bottom;
 }
 
-/* Top section: two columns */
+/* Top section: two columns - height based on content */
 #main-content {
     height: auto;
     layout: horizontal;

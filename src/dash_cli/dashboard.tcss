@@ -17,9 +17,9 @@ Footer {
     dock: bottom;
 }
 
-/* Top section: two columns - height based on content */
+/* Top section: two columns - fixed height to leave room for todo */
 #main-content {
-    height: auto;
+    height: 18;
     layout: horizontal;
     margin: 1 2;
 }
@@ -63,7 +63,7 @@ TodoWidget {
 }
 
 /* Content styling */
-#stats-content, #weather-content, #clock-content {
+#stats-content, #weather-content, #clock-content, #todo-content {
     color: $text;
 }
 

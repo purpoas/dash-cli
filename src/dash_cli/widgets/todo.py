@@ -1,8 +1,7 @@
 """Todo widget."""
 
 from textual.widget import Widget
-from textual.widgets import Static, ListView, ListItem, Label
-from textual.reactive import reactive
+from textual.widgets import Static
 import json
 import os
 
@@ -15,8 +14,8 @@ class TodoWidget(Widget):
         height: 1fr;
     }
     
-    #todo-list {
-        height: 1fr;
+    #todo-content {
+        height: auto;
     }
     """
 
@@ -27,9 +26,22 @@ class TodoWidget(Widget):
 
     def compose(self):
         """Compose the widget layout."""
-        yield Static("Todo List", classes="widget-title")
-        yield ListView(id="todo-list")
-        yield Static("Press 'a' to add, 'd' to delete", classes="help-text")
+        yield Static(self._format_content(), id="todo-content")
+
+    def _format_content(self) -> str:
+        """Format the todo content."""
+        lines = ["[bold]Todo List[/bold]", ""]
+        
+        if not self.todos:
+            lines.append("No todos yet. Press 'a' to add one.")
+        else:
+            for i, todo in enumerate(self.todos):
+                status = "✓" if todo.get('done') else "○"
+                lines.append(f"{status} {todo['text']}")
+        
+        lines.append("")
+        lines.append("[dim]Press 'a' to add, 'd' to delete[/dim]")
+        return "\n".join(lines)
 
     def on_mount(self) -> None:
         """Load todos when mounted."""
@@ -52,15 +64,8 @@ class TodoWidget(Widget):
 
     def refresh_todos(self) -> None:
         """Refresh the todo list display."""
-        list_view = self.query_one("#todo-list", ListView)
-        list_view.clear()
-        
-        if not self.todos:
-            list_view.append(ListItem(Label("No todos yet. Press 'a' to add one.")))
-        else:
-            for i, todo in enumerate(self.todos):
-                status = "✓" if todo.get('done') else "○"
-                list_view.append(ListItem(Label(f"{status} {todo['text']}")))
+        content_widget = self.query_one("#todo-content", Static)
+        content_widget.update(self._format_content())
 
     def add_todo(self, text: str) -> None:
         """Add a new todo item."""

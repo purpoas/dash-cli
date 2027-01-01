@@ -38,11 +38,11 @@ class ClockWidget(Widget):
         month_name = now.strftime("%B %Y")
         
         # Build calendar string with clear grid
-        cal_lines = [f"╔═══════════════════════╗"]
-        cal_lines.append(f"║ {month_name:^21} ║")
-        cal_lines.append(f"╠═══════════════════════╣")
-        cal_lines.append(f"║ Mo Tu We Th Fr Sa Su  ║")
-        cal_lines.append(f"╟───────────────────────╢")
+        cal_lines = [f"╔═══════════════════════════╗"]
+        cal_lines.append(f"║ {month_name:^25} ║")
+        cal_lines.append(f"╠═══════════════════════════╣")
+        cal_lines.append(f"║ Mo Tu We Th Fr Sa Su     ║")
+        cal_lines.append(f"╟───────────────────────────╢")
         
         for week in cal:
             week_str = "║ "
@@ -53,12 +53,12 @@ class ClockWidget(Widget):
                     week_str += f"[reverse]{day:2}[/reverse] "
                 else:
                     week_str += f"{day:2} "
+            # Remove trailing space and pad to align right border
             week_str = week_str.rstrip()
-            # Pad to align the right border
-            week_str = week_str.ljust(21) + "║"
+            week_str = week_str.ljust(25) + "║"
             cal_lines.append(week_str)
         
-        cal_lines.append(f"╚═══════════════════════╝")
+        cal_lines.append(f"╚═══════════════════════════╝")
         
         calendar_str = "\n".join(cal_lines)
         

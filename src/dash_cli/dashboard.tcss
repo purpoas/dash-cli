@@ -17,29 +17,37 @@ Footer {
     dock: bottom;
 }
 
-/* Top row: three panels side by side */
-#top-row {
-    height: 16;
+/* Main content area: two columns */
+#main-content {
+    height: auto;
     layout: horizontal;
     margin: 1 2;
 }
 
+/* Left column: System Stats + Weather stacked */
+#left-column {
+    width: 1fr;
+    margin-right: 1;
+}
+
+/* Right column: Time & Calendar */
+#right-column {
+    width: 1fr;
+    margin-left: 1;
+}
+
 /* Widget base styles */
 SystemStats, WeatherWidget, ClockWidget {
-    height: 100%;
+    height: auto;
     border: round $accent;
     background: $panel;
     padding: 1;
-    width: 1fr;
+    margin-bottom: 1;
 }
 
-/* Add spacing between top panels */
-SystemStats {
-    margin-right: 1;
-}
-
-WeatherWidget {
-    margin-right: 1;
+/* Clock widget should match the height of left column */
+ClockWidget {
+    height: 100%;
 }
 
 /* Widget titles */

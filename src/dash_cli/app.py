@@ -22,13 +22,18 @@ class DashboardApp(App):
         """Compose the dashboard layout."""
         yield Header()
         
-        # Top row: three panels side by side
-        with Horizontal(id="top-row"):
-            yield SystemStats()
-            yield WeatherWidget()
-            yield ClockWidget()
+        # Main content area: two columns
+        with Horizontal(id="main-content"):
+            # Left column: System Stats + Weather (stacked)
+            with Vertical(id="left-column"):
+                yield SystemStats()
+                yield WeatherWidget()
+            
+            # Right column: Time & Calendar (full height)
+            with Vertical(id="right-column"):
+                yield ClockWidget()
         
-        # Bottom row: todo list full width
+        # Bottom: Todo list full width
         yield TodoWidget()
         
         yield Footer()

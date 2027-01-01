@@ -64,9 +64,9 @@ class ClockWidget(Widget):
                     visual_str += f"{day:2} "
                     markup_str += f"{day:2} "
             
-            # Pad visual string to 23 chars, then apply same padding to markup string
+            # Pad visual string to 24 chars, then apply same padding to markup string
             visual_str = visual_str.rstrip()
-            padding_needed = 23 - len(visual_str)
+            padding_needed = 24 - len(visual_str)
             
             # Add padding to markup string
             markup_str = markup_str.rstrip() + " " * padding_needed

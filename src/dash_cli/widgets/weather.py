@@ -1,13 +1,12 @@
-"""Weather widget."""
+"""Weather widget using wttr.in API."""
 
 import requests
 from textual.widget import Widget
 from textual.widgets import Static
-from textual import on
 
 
 class WeatherWidget(Widget):
-    """Widget displaying weather information."""
+    """Widget displaying weather information from wttr.in."""
 
     DEFAULT_CSS = """
     WeatherWidget {
@@ -17,8 +16,8 @@ class WeatherWidget(Widget):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.city = "Beijing"  # Default city, can be made configurable
-        self.api_key = None  # Set your API key here or use environment variable
+        self.city = "Guangzhou"
+        self.api_url = f"https://wttr.in/{self.city}?format=j1"
 
     def compose(self):
         """Compose the widget layout."""
@@ -31,29 +30,32 @@ class WeatherWidget(Widget):
         self.set_interval(300, self.update_weather)  # Update every 5 minutes
 
     def update_weather(self) -> None:
-        """Update weather information."""
+        """Update weather information from wttr.in."""
         weather_widget = self.query_one("#weather-content", Static)
         
-        if not self.api_key:
-            weather_widget.update("Weather API key not set.\nAdd your key in weather.py")
-            return
-        
         try:
-            # Using OpenWeatherMap API as example
-            url = f"http://api.openweathermap.org/data/2.5/weather?q={self.city}&appid={self.api_key}&units=metric"
-            response = requests.get(url, timeout=5)
+            response = requests.get(self.api_url, timeout=5)
             data = response.json()
             
-            if response.status_code == 200:
-                temp = data['main']['temp']
-                description = data['weather'][0]['description']
-                humidity = data['main']['humidity']
+            if "current_condition" in data and data["current_condition"]:
+                current = data["current_condition"][0]
                 
-                weather_text = f"""{self.city}: {temp:.1f}°C
-{description.title()}
-Humidity: {humidity}%"""
+                temp = current.get("temp_C", "N/A")
+                feels_like = current.get("FeelsLikeC", "N/A")
+                humidity = current.get("humidity", "N/A")
+                description = current.get("weatherDesc", [{}])[0].get("value", "N/A")
+                wind_speed = current.get("windspeedKmph", "N/A")
+                wind_dir = current.get("winddir16Point", "N/A")
+                
+                weather_text = f"""{self.city}: {temp}°C (feels {feels_like}°C)
+{description}
+Humidity: {humidity}%
+Wind: {wind_speed} km/h {wind_dir}"""
+                
                 weather_widget.update(weather_text)
             else:
-                weather_widget.update(f"Weather error: {data.get('message', 'Unknown error')}")
-        except Exception as e:
+                weather_widget.update("Weather data unavailable")
+        except requests.RequestException as e:
             weather_widget.update(f"Weather error: {e}")
+        except (KeyError, IndexError, ValueError) as e:
+            weather_widget.update(f"Weather parse error: {e}")

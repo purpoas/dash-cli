@@ -17,29 +17,29 @@ Footer {
     dock: bottom;
 }
 
-#main-container {
-    height: 1fr;
+/* Top row: three panels side by side */
+#top-row {
+    height: 16;
     layout: horizontal;
     margin: 1 2;
 }
 
-#left-panel {
-    width: 1fr;
-    margin-right: 1;
-}
-
-#right-panel {
-    width: 1fr;
-    margin-left: 1;
-}
-
 /* Widget base styles */
-SystemStats, WeatherWidget, ClockWidget, TodoWidget {
-    height: auto;
+SystemStats, WeatherWidget, ClockWidget {
+    height: 100%;
     border: round $accent;
     background: $panel;
     padding: 1;
-    margin-bottom: 1;
+    width: 1fr;
+}
+
+/* Add spacing between top panels */
+SystemStats {
+    margin-right: 1;
+}
+
+WeatherWidget {
+    margin-right: 1;
 }
 
 /* Widget titles */
@@ -50,14 +50,13 @@ SystemStats, WeatherWidget, ClockWidget, TodoWidget {
     text-align: center;
 }
 
-/* System Stats specific */
-SystemStats {
-    height: auto;
-}
-
-/* Todo widget takes remaining space */
+/* Todo widget takes full width at bottom */
 TodoWidget {
     height: 1fr;
+    border: round $accent;
+    background: $panel;
+    padding: 1;
+    margin: 0 2 1 2;
 }
 
 /* Content styling */

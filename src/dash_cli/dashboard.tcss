@@ -17,9 +17,9 @@ Footer {
     dock: bottom;
 }
 
-/* Top section: two columns - fixed height to leave room for todo */
+/* Top section: two columns - height based on content */
 #main-content {
-    height: 18;
+    height: auto;
     layout: horizontal;
     margin: 1 2;
 }
@@ -56,6 +56,7 @@ SystemStats, WeatherWidget, ClockWidget {
 /* Todo widget takes full width and remaining height */
 TodoWidget {
     height: 1fr;
+    min-height: 10;
     border: round $accent;
     background: $panel;
     padding: 1;

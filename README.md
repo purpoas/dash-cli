@@ -11,22 +11,29 @@ A CLI dashboard built with Python and Textual.
 
 ## Installation
 
+This project uses [uv](https://github.com/astral-sh/uv) for dependency management.
+
 ```bash
-pip install -e .
+# Install uv if you haven't already
+pip install uv
+
+# Sync dependencies
+uv sync
 ```
 
 ## Usage
 
 ```bash
-dash-cli
+# Run the dashboard
+uv run python -m dash_cli.app
 ```
 
 ## Development
 
 ```bash
-# Install in editable mode with dev dependencies
-pip install -e ".[dev]"
+# Add new dependencies
+uv add <package-name>
 
 # Run the dashboard
-python -m dash_cli.app
+uv run python -m dash_cli.app
 ```

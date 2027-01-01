@@ -1,0 +1,45 @@
+/* Dashboard styles */
+
+Screen {
+    layout: vertical;
+}
+
+#main-container {
+    height: 1fr;
+    layout: horizontal;
+}
+
+#left-panel {
+    width: 1fr;
+    margin-right: 1;
+}
+
+#right-panel {
+    width: 1fr;
+    margin-left: 1;
+}
+
+SystemStats {
+    height: auto;
+    max-height: 40%;
+    border: solid green;
+    margin-bottom: 1;
+}
+
+WeatherWidget {
+    height: auto;
+    max-height: 30%;
+    border: solid blue;
+}
+
+ClockWidget {
+    height: auto;
+    max-height: 25%;
+    border: solid yellow;
+    margin-bottom: 1;
+}
+
+TodoWidget {
+    height: 1fr;
+    border: solid magenta;
+}

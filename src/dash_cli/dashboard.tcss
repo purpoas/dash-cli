@@ -20,7 +20,6 @@ Footer {
 /* Top section: two columns - height based on content */
 #main-content {
     height: auto;
-    max-height: 80%;
     layout: horizontal;
     margin: 1 2 0 2;
 }
@@ -28,12 +27,14 @@ Footer {
 /* Left column: System Stats + Weather stacked */
 #left-column {
     width: 1fr;
+    height: auto;
     margin-right: 1;
 }
 
 /* Right column: Calendar */
 #right-column {
     width: 1fr;
+    height: auto;
     margin-left: 1;
 }
 
@@ -53,16 +54,15 @@ SystemStats, WeatherWidget, ClockWidget {
     text-align: center;
 }
 
-/* Todo container takes full width and fixed height */
+/* Todo container takes full width and remaining height */
 #todo-container {
-    height: 15;
+    height: 1fr;
     margin: 0 2 1 2;
 }
 
 /* Todo content styling */
 #todo-content {
-    height: auto;
-    min-height: 10;
+    height: 1fr;
     border: round $accent;
     background: $panel;
     padding: 1;

@@ -1,7 +1,7 @@
 """Interactive todo widget with add/delete/toggle and persistence."""
 
 import json
-import os
+from pathlib import Path
 
 from textual import on
 from textual.app import ComposeResult
@@ -10,6 +10,8 @@ from textual.containers import Vertical
 from textual.screen import ModalScreen
 from textual.widget import Widget
 from textual.widgets import Input, Label, Static
+
+TODO_FILE = Path.home() / ".dash-cli-todos.json"
 
 
 class TodoInputScreen(ModalScreen[str]):
@@ -76,8 +78,8 @@ class TodoWidget(Widget):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.todo_file = os.path.expanduser("~/.dash-cli-todos.json")
-        self.todos = self.load_todos()
+        self.todo_file = TODO_FILE
+        self.todos: list[dict] = self.load_todos()
         self.selected_index = 0
 
     def compose(self) -> ComposeResult:
@@ -112,15 +114,13 @@ class TodoWidget(Widget):
         self.query_one("#todo-content", Static).update(self._format_content())
 
     # --- persistence -----------------------------------------------------
-    def load_todos(self) -> list:
-        if os.path.exists(self.todo_file):
-            try:
-                with open(self.todo_file, "r", encoding="utf-8") as f:
-                    data = json.load(f)
-                    return data if isinstance(data, list) else []
-            except (OSError, json.JSONDecodeError):
-                return []
-        return []
+    def load_todos(self) -> list[dict]:
+        try:
+            with open(self.todo_file, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                return data if isinstance(data, list) else []
+        except (OSError, json.JSONDecodeError):
+            return []
 
     def save_todos(self) -> None:
         try:
@@ -128,6 +128,10 @@ class TodoWidget(Widget):
                 json.dump(self.todos, f, indent=2, ensure_ascii=False)
         except OSError:
             pass
+
+    def _save_and_refresh(self) -> None:
+        self.save_todos()
+        self.refresh_todos()
 
     # --- actions ---------------------------------------------------------
     def action_add(self) -> None:
@@ -147,31 +151,29 @@ class TodoWidget(Widget):
             self.toggle_todo(self.selected_index)
 
     def action_cursor_up(self) -> None:
-        if self.todos:
-            self.selected_index = (self.selected_index - 1) % len(self.todos)
-            self.refresh_todos()
+        self._move_cursor(-1)
 
     def action_cursor_down(self) -> None:
+        self._move_cursor(1)
+
+    def _move_cursor(self, delta: int) -> None:
         if self.todos:
-            self.selected_index = (self.selected_index + 1) % len(self.todos)
+            self.selected_index = (self.selected_index + delta) % len(self.todos)
             self.refresh_todos()
 
     # --- mutations -------------------------------------------------------
     def add_todo(self, text: str) -> None:
         self.todos.append({"text": text, "done": False})
         self.selected_index = len(self.todos) - 1
-        self.save_todos()
-        self.refresh_todos()
+        self._save_and_refresh()
 
     def toggle_todo(self, index: int) -> None:
         if 0 <= index < len(self.todos):
             self.todos[index]["done"] = not self.todos[index].get("done", False)
-            self.save_todos()
-            self.refresh_todos()
+            self._save_and_refresh()
 
     def delete_todo(self, index: int) -> None:
         if 0 <= index < len(self.todos):
             self.todos.pop(index)
             self.selected_index = max(0, min(self.selected_index, len(self.todos) - 1))
-            self.save_todos()
-            self.refresh_todos()
+            self._save_and_refresh()

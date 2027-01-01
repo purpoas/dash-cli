@@ -1,9 +1,11 @@
 """Clock and calendar widget."""
 
 from datetime import datetime
+import calendar
+
+from textual.app import ComposeResult
 from textual.widget import Widget
 from textual.widgets import Static
-import calendar
 
 # Calendar layout constants
 CONTENT_WIDTH = 23  # Width of content between borders (excluding padding spaces)
@@ -24,7 +26,7 @@ class ClockWidget(Widget):
     }
     """
 
-    def compose(self):
+    def compose(self) -> ComposeResult:
         """Compose the widget layout."""
         yield Static("Time & Calendar", classes="widget-title")
         yield Static(id="clock-content")
@@ -84,15 +86,11 @@ class ClockWidget(Widget):
         markup_parts = []
 
         for day in week:
-            if day == 0:
-                visual_parts.append("   ")
-                markup_parts.append("   ")
-            elif day == current_day:
-                visual_parts.append(f"{day:2} ")
-                markup_parts.append(f"[reverse]{day:2}[/reverse] ")
-            else:
-                visual_parts.append(f"{day:2} ")
-                markup_parts.append(f"{day:2} ")
+            cell = "   " if day == 0 else f"{day:2} "
+            visual_parts.append(cell)
+            markup_parts.append(
+                f"[reverse]{day:2}[/reverse] " if day == current_day else cell
+            )
 
         visual_str = "".join(visual_parts).rstrip()
         markup_str = "".join(markup_parts).rstrip()

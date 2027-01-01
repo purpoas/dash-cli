@@ -39,7 +39,7 @@ class DashboardApp(App):
         yield Footer()
 
 
-def main():
+def main() -> None:
     """Entry point for the dashboard."""
     DashboardApp().run()
 

@@ -80,10 +80,3 @@ WeatherWidget {
 #stats-content, #weather-content, #clock-content, #todo-content {
     color: $text;
 }
-
-/* Help text in todo */
-.help-text {
-    color: $text-muted;
-    text-style: italic;
-    margin-top: 1;
-}

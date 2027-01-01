@@ -38,27 +38,42 @@ class ClockWidget(Widget):
         month_name = now.strftime("%B %Y")
         
         # Build calendar string with clear grid
-        cal_lines = [f"╔═══════════════════════════╗"]
-        cal_lines.append(f"║ {month_name:^25} ║")
-        cal_lines.append(f"╠═══════════════════════════╣")
-        cal_lines.append(f"║ Mo Tu We Th Fr Sa Su     ║")
-        cal_lines.append(f"╟───────────────────────────╢")
+        # Each line should be exactly 27 characters wide
+        # Format: "║ " + 21 chars content + " ║" = 25 chars, but we need consistent width
+        
+        cal_lines = []
+        cal_lines.append("╔═════════════════════════╗")
+        cal_lines.append(f"║ {month_name:^23} ║")
+        cal_lines.append("╠═════════════════════════╣")
+        cal_lines.append("║ Mo Tu We Th Fr Sa Su    ║")
+        cal_lines.append("╟─────────────────────────╢")
         
         for week in cal:
-            week_str = "║ "
+            # Build visual string for padding calculation
+            visual_str = ""
+            markup_str = "║ "
+            
             for day in week:
                 if day == 0:
-                    week_str += "   "
+                    visual_str += "   "
+                    markup_str += "   "
                 elif day == now.day:
-                    week_str += f"[reverse]{day:2}[/reverse] "
+                    visual_str += f"{day:2} "
+                    markup_str += f"[reverse]{day:2}[/reverse] "
                 else:
-                    week_str += f"{day:2} "
-            # Remove trailing space and pad to align right border
-            week_str = week_str.rstrip()
-            week_str = week_str.ljust(25) + "║"
+                    visual_str += f"{day:2} "
+                    markup_str += f"{day:2} "
+            
+            # Pad visual string to 23 chars, then apply same padding to markup string
+            visual_str = visual_str.rstrip()
+            padding_needed = 23 - len(visual_str)
+            
+            # Add padding to markup string
+            markup_str = markup_str.rstrip() + " " * padding_needed
+            week_str = "║ " + markup_str[2:] + "║"  # Remove initial "║ " and add final "║"
             cal_lines.append(week_str)
         
-        cal_lines.append(f"╚═══════════════════════════╝")
+        cal_lines.append("╚═════════════════════════╝")
         
         calendar_str = "\n".join(cal_lines)
         

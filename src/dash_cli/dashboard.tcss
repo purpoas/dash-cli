@@ -30,14 +30,15 @@ Footer {
     height: 100%;
 }
 
-/* Right column: Calendar (auto height drives the row height) */
+/* Right column: clock/calendar + token plan side by side */
 #right-column {
     width: 1fr;
     height: auto;
+    layout: horizontal;
 }
 
 /* Widget base styles */
-SystemStats, WeatherWidget, ClockWidget {
+SystemStats, WeatherWidget, ClockWidget, TokenPlanWidget {
     height: auto;
     border: round $accent;
     background: $panel;
@@ -51,6 +52,16 @@ SystemStats {
 
 WeatherWidget {
     height: 1fr;
+}
+
+/* Right halves: calendar drives the height, token plan stretches to match */
+ClockWidget {
+    width: 1fr;
+}
+
+TokenPlanWidget {
+    width: 1fr;
+    height: 100%;
 }
 
 /* Widget titles */
@@ -77,6 +88,6 @@ WeatherWidget {
 }
 
 /* Content styling */
-#stats-content, #weather-content, #clock-content, #todo-content {
+#stats-content, #weather-content, #clock-content, #todo-content, #tokenplan-content {
     color: $text;
 }

@@ -8,6 +8,7 @@ from dash_cli.widgets.system_stats import SystemStats
 from dash_cli.widgets.weather import WeatherWidget
 from dash_cli.widgets.clock import ClockWidget
 from dash_cli.widgets.todo import TodoWidget
+from dash_cli.widgets.token_plan import TokenPlanWidget
 
 
 class DashboardApp(App):
@@ -28,9 +29,10 @@ class DashboardApp(App):
                 yield SystemStats()
                 yield WeatherWidget()
 
-            # Right column: Time & Calendar (full height)
-            with Vertical(id="right-column"):
+            # Right column: Clock/Calendar (left half) + Token Plan (right half)
+            with Horizontal(id="right-column"):
                 yield ClockWidget()
+                yield TokenPlanWidget()
 
         # Bottom: interactive todo list, full width
         with Vertical(id="todo-container"):

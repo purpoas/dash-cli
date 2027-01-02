@@ -197,10 +197,10 @@ class TestFetchSession(unittest.TestCase):
             with self.assertRaises(SessionExpired):
                 tp.fetch_session("CK")
 
-    def test_missing_token_raises(self):
+    def test_missing_token_is_contract_drift_not_expiry(self):
         with mock.patch("dash_cli.widgets.token_plan.requests.get",
                         return_value=self._resp({"code": "200", "data": {}})):
-            with self.assertRaises(SessionExpired):
+            with self.assertRaises(ValueError):
                 tp.fetch_session("CK")
 
 

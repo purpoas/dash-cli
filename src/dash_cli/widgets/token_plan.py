@@ -15,7 +15,6 @@ reports the session expiry timestamp. Sessions last ~48h with keep-login.
 from __future__ import annotations
 
 import json
-import math
 import os
 import re
 import time
@@ -78,9 +77,10 @@ class CreditsInfo:
         return self.remaining / self.total if self.total > 0 else 0.0
 
 
-def load_cookies(path: Path = COOKIE_FILE) -> str | None:
+def load_cookies(path: Path | None = None) -> str | None:
     """Read the cookie file. Accepts a raw Cookie header value or a whole
     pasted cURL command (the Cookie header is extracted). None if unusable."""
+    path = COOKIE_FILE if path is None else path
     try:
         text = path.read_text(encoding="utf-8").strip()
     except OSError:
@@ -96,7 +96,10 @@ def load_cookies(path: Path = COOKIE_FILE) -> str | None:
 def fetch_session(cookies: str) -> tuple[str, int | None]:
     """Return (sec_token, session_expire_ms) via the cookie-only info endpoint.
 
-    Raises SessionExpired when the console no longer accepts the cookies.
+    Raises SessionExpired when the console no longer accepts the cookies
+    (login redirect or ConsoleNeedLogin). Raises ValueError when the response
+    shape is unexpected — that is API contract drift, not an expired session,
+    and must not send the user re-pasting cookies.
     """
     resp = requests.get(
         INFO_URL,
@@ -114,7 +117,7 @@ def fetch_session(cookies: str) -> tuple[str, int | None]:
     data = payload.get("data") or {}
     token = data.get("secToken")
     if not token:
-        raise SessionExpired("no secToken in session info")
+        raise ValueError(f"unexpected session info payload: no secToken (code={payload.get('code')!r})")
     return token, data.get("sessionExpireTimeStamp")
 
 
@@ -126,6 +129,11 @@ def build_envelope(api: str, data: dict | None = None) -> dict:
         "V": "1.0",
         "Data": {
             **(data or {}),
+            # one-console framework context, captured from live console
+            # traffic; the gateway rejects the envelope without it.
+            # p_efm = Bailian's console product code; switchAgent /
+            # switchUserType = site and account-type identifiers the
+            # gateway expects (values opaque, pinned by tests).
             "cornerstoneParam": {
                 "feTraceId": str(uuid.uuid4()),
                 "feURL": CONSOLE_URL,

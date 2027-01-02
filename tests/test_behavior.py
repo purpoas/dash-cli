@@ -297,6 +297,20 @@ class TestTodoFormatting(unittest.TestCase):
         w = self._widget([{"text": "legacy"}])
         self.assertIn("❯ ○ legacy", w._format_content())
 
+    def test_bracket_text_is_rendered_literally(self):
+        from rich.errors import MarkupError
+        from rich.text import Text
+        for text in ["fix [urgent] bug", "a [/] b", "call [bold]mom"]:
+            with self.subTest(text=text):
+                w = self._widget([{"text": text, "done": False}])
+                out = w._format_content()
+                # Markup must parse without error and keep the literal text.
+                try:
+                    plain = Text.from_markup(out).plain
+                except MarkupError as e:
+                    self.fail(f"todo text crashed markup parsing: {e}")
+                self.assertIn(text, plain)
+
 
 class TestTodoPersistence(unittest.TestCase):
     def setUp(self):
@@ -323,14 +337,55 @@ class TestTodoPersistence(unittest.TestCase):
         self.path.write_text("{not json", encoding="utf-8")
         self.assertEqual(self.widget.load_todos(), [])
 
+    def test_non_utf8_file(self):
+        self.path.write_bytes(b"\xff\xfe not utf8")
+        try:
+            result = self.widget.load_todos()
+        except UnicodeDecodeError:
+            self.fail("non-UTF-8 file crashed load_todos")
+        self.assertEqual(result, [])
+
     def test_non_list_json(self):
         self.path.write_text('{"a": 1}', encoding="utf-8")
         self.assertEqual(self.widget.load_todos(), [])
 
-    def test_save_oserror_is_swallowed(self):
+    def test_invalid_items_are_filtered_out(self):
+        items = ["buy milk", {"done": True}, {"text": 42},
+                 {"text": "ok", "done": False}]
+        self.path.write_text(json.dumps(items), encoding="utf-8")
+        self.assertEqual(self.widget.load_todos(),
+                         [{"text": "ok", "done": False}])
+
+    def test_save_oserror_does_not_raise_and_records_error(self):
         self.widget.todo_file = str(Path(self.tmp.name) / "no-such-dir" / "x.json")
         self.widget.todos = [{"text": "x", "done": False}]
         self.widget.save_todos()  # must not raise
+        self.assertIsNotNone(self.widget._save_error)
+        self.assertIn("Save failed", self.widget._format_content())
+
+    def test_failed_save_keeps_previous_file_intact(self):
+        self.widget.todos = [{"text": "old", "done": False}]
+        self.widget.save_todos()
+        self.widget.todos = [{"text": "new", "done": False}]
+        with mock.patch("dash_cli.widgets.todo.json.dump",
+                        side_effect=OSError("disk full")):
+            self.widget.save_todos()
+        raw = self.path.read_text(encoding="utf-8")
+        self.assertNotEqual(raw, "", "previous file was truncated by failed save")
+        self.assertEqual(json.loads(raw), [{"text": "old", "done": False}])
+        self.assertIn("disk full", self.widget._format_content())
+        # No stray temp file left behind.
+        self.assertEqual([p.name for p in self.path.parent.iterdir()],
+                         ["todos.json"])
+
+    def test_save_error_cleared_on_next_success(self):
+        with mock.patch("dash_cli.widgets.todo.json.dump",
+                        side_effect=OSError("disk full")):
+            self.widget.save_todos()
+        self.assertIn("Save failed", self.widget._format_content())
+        self.widget.todos = [{"text": "ok", "done": False}]
+        self.widget.save_todos()
+        self.assertNotIn("Save failed", self.widget._format_content())
 
 
 class TestTodoMutations(unittest.TestCase):

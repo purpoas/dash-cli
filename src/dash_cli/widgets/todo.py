@@ -1,8 +1,10 @@
 """Interactive todo widget with add/delete/toggle and persistence."""
 
 import json
+import os
 from pathlib import Path
 
+from rich.markup import escape
 from textual import on
 from textual.app import ComposeResult
 from textual.binding import Binding
@@ -14,7 +16,7 @@ from textual.widgets import Input, Label, Static
 TODO_FILE = Path.home() / ".dash-cli-todos.json"
 
 
-class TodoInputScreen(ModalScreen[str]):
+class TodoInputScreen(ModalScreen[str | None]):
     """Modal dialog prompting for a new todo's text."""
 
     CSS = """
@@ -73,14 +75,25 @@ class TodoWidget(Widget):
     }
     #todo-content {
         height: 1fr;
+        overflow-y: auto;
     }
     """
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(
+        self,
+        *children: Widget,
+        name: str | None = None,
+        id: str | None = None,
+        classes: str | None = None,
+        disabled: bool = False,
+        markup: bool = True,
+    ) -> None:
+        super().__init__(*children, name=name, id=id, classes=classes,
+                         disabled=disabled, markup=markup)
         self.todo_file = TODO_FILE
         self.todos: list[dict] = self.load_todos()
         self.selected_index = 0
+        self._save_error: str | None = None
 
     def compose(self) -> ComposeResult:
         yield Static(self._format_content(), id="todo-content")
@@ -98,7 +111,7 @@ class TodoWidget(Widget):
             for i, todo in enumerate(self.todos):
                 done = todo.get("done", False)
                 mark = "✓" if done else "○"
-                text = todo["text"]
+                text = escape(todo["text"])
                 if done:
                     text = f"[dim strike]{text}[/dim strike]"
                 cursor = "❯" if i == self.selected_index else " "
@@ -108,6 +121,8 @@ class TodoWidget(Widget):
                 lines.append(line)
         lines.append("")
         lines.append("[dim]a add · d delete · ↑/↓ move · enter toggle[/dim]")
+        if self._save_error:
+            lines.append(f"[red]Save failed: {escape(self._save_error)}[/red]")
         return "\n".join(lines)
 
     def refresh_todos(self) -> None:
@@ -118,16 +133,27 @@ class TodoWidget(Widget):
         try:
             with open(self.todo_file, "r", encoding="utf-8") as f:
                 data = json.load(f)
-                return data if isinstance(data, list) else []
-        except (OSError, json.JSONDecodeError):
+        except (OSError, ValueError):  # ValueError: bad JSON or non-UTF-8 bytes
             return []
+        if not isinstance(data, list):
+            return []
+        return [item for item in data
+                if isinstance(item, dict) and isinstance(item.get("text"), str)]
 
     def save_todos(self) -> None:
+        target = Path(self.todo_file)
+        tmp = target.with_name(target.name + ".tmp")
         try:
-            with open(self.todo_file, "w", encoding="utf-8") as f:
+            with open(tmp, "w", encoding="utf-8") as f:
                 json.dump(self.todos, f, indent=2, ensure_ascii=False)
-        except OSError:
-            pass
+            os.replace(tmp, target)
+            self._save_error = None
+        except OSError as e:
+            self._save_error = str(e)
+            try:
+                tmp.unlink(missing_ok=True)
+            except OSError:
+                pass
 
     def _save_and_refresh(self) -> None:
         self.save_todos()
